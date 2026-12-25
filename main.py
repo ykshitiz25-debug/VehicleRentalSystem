@@ -102,3 +102,45 @@ def remaining_days(rental):
     end = start + timedelta(days=rental["days"])
     left = (end - date.today()).days
     return max(0, left)
+
+# ---------------------------------------------------------------------------
+# VEHICLE DISPLAY  (READ)
+# ---------------------------------------------------------------------------
+
+def show_vehicles(vehicle_list):
+    """
+    Print vehicles in a coloured table.
+    vehicle_list is a LIST of Vehicle objects.
+    OOP – Polymorphism: v.get_type() and v.get_daily_rate() work on any subclass.
+    """
+    if len(vehicle_list) == 0:
+        info("No vehicles found.")
+        return
+    print(f"\n{BOLD}{CYAN}  {'ID':<5}{'Type':<7}{'Brand':<12}{'Model':<12}"
+          f"{'Rate/day (NPR)':<16}{'Qty':<5}Status{RESET}")
+    print(CYAN + "  " + "-" * 68 + RESET)
+    for v in vehicle_list:   # iterate over LIST of objects
+        print(f"  {YELLOW}{v.vehicle_id:<5}{RESET}{v.get_type():<7}{v.brand:<12}"
+              f"{v.model:<12}{v.get_daily_rate():<16.2f}{v.quantity:<5}"
+              f"{status_color(v.status)}")
+
+
+def show_available_vehicles():
+    """
+    Filter the vehicles LIST to only those that are Available with stock > 0.
+    Uses a LIST comprehension.
+    """
+    # LIST comprehension – creates a new filtered LIST
+    available = [v for v in vehicles if v.status == "Available" and v.quantity > 0]
+    show_vehicles(available)
+
+
+def search_vehicles():
+    """Search the vehicles LIST by brand, model or type."""
+    word = input("Type a brand, model or type to search: ").strip().lower()
+    results = []   # empty LIST to collect matches
+    for v in vehicles:
+        if (word in v.brand.lower() or word in v.model.lower()
+                or word in v.get_type().lower()):
+            results.append(v)   # append matching object to LIST
+    show_vehicles(results)
