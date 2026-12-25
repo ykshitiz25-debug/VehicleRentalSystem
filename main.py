@@ -321,3 +321,45 @@ def return_vehicle():
             success(f"Rental {rental_id} returned. Amount paid: {format_npr(r['total'])}")
             return
     error("No active rental with that ID.")
+
+# ---------------------------------------------------------------------------
+# USER MANAGEMENT
+# ---------------------------------------------------------------------------
+
+def show_users():
+    """Display all users stored in the users DICTIONARY."""
+    print(f"\n{BOLD}{CYAN}  {'Username':<12}{'Full name':<20}Role{RESET}")
+    print(CYAN + "  " + "-" * 40 + RESET)
+    for user in users.values():   # iterate DICTIONARY values (User objects)
+        # OOP – Polymorphism: get_role() returns different strings per subclass
+        print(f"  {YELLOW}{user.username:<12}{RESET}{user.full_name:<20}"
+              f"{user.get_role()}")
+
+
+def register():
+    """Anyone can create a Customer account – adds entry to users DICTIONARY."""
+    title("REGISTER NEW CUSTOMER")
+    username = get_text("Choose a username: ").lower()
+    if username in users:   # membership test on DICTIONARY keys
+        error("That username is already taken.")
+        return
+    password = get_text("Choose a password: ")
+    full_name = get_text("Your full name: ")
+    # OOP – create a Customer object and store it in the DICTIONARY
+    users[username] = Customer(username, password, full_name)
+    save_users(users)
+    success("Account created! You can log in now.")
+
+
+def delete_user(current_user):
+    """Remove a user entry from the users DICTIONARY."""
+    show_users()
+    username = input("\nEnter username to delete: ").strip().lower()
+    if username == current_user.username:
+        error("You cannot delete yourself.")
+    elif username not in users:
+        error("User not found.")
+    else:
+        del users[username]   # delete key from DICTIONARY
+        save_users(users)
+        success(f"User '{username}' deleted.")
