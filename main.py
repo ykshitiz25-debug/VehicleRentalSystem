@@ -144,3 +144,86 @@ def search_vehicles():
                 or word in v.get_type().lower()):
             results.append(v)   # append matching object to LIST
     show_vehicles(results)
+
+# ---------------------------------------------------------------------------
+# VEHICLE CRUD
+# ---------------------------------------------------------------------------
+
+def add_vehicle():
+    """CREATE – add a new vehicle object to the vehicles LIST."""
+    print("Vehicle types:")
+    # enumerate over the VEHICLE_TYPES TUPLE
+    for number, vtype in enumerate(VEHICLE_TYPES, start=1):
+        menu_option(number, vtype)
+    choice = int(get_number("Choose type (1-3): "))
+    if choice > 3:
+        error("Invalid type.")
+        return
+    vtype = VEHICLE_TYPES[choice - 1]   # index into TUPLE
+    brand = get_text("Brand: ")
+    model = get_text("Model: ")
+    rate = get_number("Daily rate (NPR): ")
+    quantity = int(get_number("Quantity in stock: ", minimum=1))
+
+    # LIST comprehension to gather existing IDs
+    new_id = next_id("V", [v.vehicle_id for v in vehicles])
+    # DICTIONARY lookup → correct Vehicle subclass (OOP Polymorphism)
+    vehicle_class = VEHICLE_CLASSES[vtype]
+    # OOP – create a new object and append it to the LIST
+    vehicles.append(vehicle_class(new_id, brand, model, rate, "Available", quantity))
+    save_vehicles(vehicles)
+    success(f"{vtype} {brand} {model} added with ID {new_id} "
+            f"(Qty: {quantity}, Rate: {format_npr(rate)}/day)")
+
+
+def update_vehicle():
+    """UPDATE – change daily rate, status, or quantity of a vehicle object."""
+    show_vehicles(vehicles)
+    v = find_vehicle(input("\nEnter vehicle ID to update: "))
+    if v is None:
+        error("Vehicle not found.")
+        return
+    menu_option(1, "Change daily rate (NPR)")
+    menu_option(2, "Change status (Available / Maintenance)")
+    menu_option(3, "Change quantity")
+    choice = input("Choose: ")
+    try:
+        if choice == "1":
+            # OOP – Encapsulation: rate changed only through the setter
+            v.set_daily_rate(get_number("New daily rate (NPR): "))
+        elif choice == "2":
+            if v.status == "Rented" and v.quantity == 0:
+                error("All units are currently rented. Return some first.")
+                return
+            if v.status == "Maintenance":
+                v.status = "Available" if v.quantity > 0 else "Rented"
+            else:
+                if v.quantity <= 0:
+                    error("Cannot set Maintenance while quantity is 0.")
+                    return
+                v.status = "Maintenance" if v.status == "Available" else "Available"
+        elif choice == "3":
+            new_qty = int(get_number("New quantity: ", minimum=0))
+            v.set_quantity(new_qty)   # OOP – method on the object
+        else:
+            error("Invalid choice.")
+            return
+        save_vehicles(vehicles)
+        success(f"{v.vehicle_id} updated. Status: {v.status}, "
+                f"Rate: {format_npr(v.get_daily_rate())}/day, Qty: {v.quantity}")
+    except ValueError as problem:
+        error(str(problem))
+
+
+def delete_vehicle():
+    """DELETE – remove a vehicle object from the vehicles LIST."""
+    show_vehicles(vehicles)
+    v = find_vehicle(input("\nEnter vehicle ID to delete: "))
+    if v is None:
+        error("Vehicle not found.")
+    elif v.status == "Rented" or v.quantity == 0:
+        error("You cannot delete a vehicle that has active rentals / zero stock.")
+    else:
+        vehicles.remove(v)   # remove object from LIST
+        save_vehicles(vehicles)
+        success(f"Vehicle {v.vehicle_id} deleted.")
