@@ -227,3 +227,97 @@ def delete_vehicle():
         vehicles.remove(v)   # remove object from LIST
         save_vehicles(vehicles)
         success(f"Vehicle {v.vehicle_id} deleted.")
+
+# ---------------------------------------------------------------------------
+# RENTAL OPERATIONS
+# ---------------------------------------------------------------------------
+
+def rent_vehicle(username):
+    """
+    Customer rents a vehicle.
+    Creates a new rental DICTIONARY and appends it to the rentals LIST.
+    Decrements the vehicle's quantity.
+    """
+    show_available_vehicles()
+    v = find_vehicle(input("\nEnter vehicle ID to rent: "))
+    if v is None:
+        error("Vehicle not found.")
+        return
+    if v.status != "Available" or v.quantity <= 0:
+        error("Sorry, this vehicle is not available.")
+        return
+    days = int(get_number("How many days? "))
+    # OOP – Polymorphism: calculate_cost() differs per vehicle type
+    total = v.calculate_cost(days)
+    info(f"Total cost for {days} day(s): {format_npr(total)}")
+
+    if input("Confirm booking? (y/n): ").lower() == "y":
+        # DICTIONARY – one rental record
+        rental = {
+            "id": next_id("R", [r["id"] for r in rentals]),  # LIST comprehension
+            "username": username,
+            "vehicle_id": v.vehicle_id,
+            "days": days,
+            "total": total,
+            "status": "Active",
+            "start_date": date.today().isoformat(),
+        }
+        rentals.append(rental)          # append DICT to LIST
+        v.set_quantity(v.quantity - 1)  # OOP – method call on vehicle object
+        save_rentals(rentals)
+        save_vehicles(vehicles)
+        success(f"Booked! Your rental ID is {rental['id']}. "
+                f"Vehicle becomes available again in {days} day(s).")
+    else:
+        info("Booking cancelled.")
+
+
+def show_rentals(username=None):
+    """
+    Show rentals from the rentals LIST.
+    If username is given, filter to that customer's rentals (LIST comprehension)
+    and display remaining days until the vehicle is available.
+    """
+    # LIST comprehension – filter rentals by username (or keep all)
+    my_list = [r for r in rentals if username is None or r["username"] == username]
+    if len(my_list) == 0:
+        info("No rentals found.")
+        return
+
+    if username is not None:
+        # Customer view – extra column for days-until-available
+        print(f"\n{BOLD}{CYAN}  {'ID':<6}{'Vehicle':<9}{'Days':<6}"
+              f"{'Total (NPR)':<14}{'Status':<12}Days until available{RESET}")
+        print(CYAN + "  " + "-" * 62 + RESET)
+        for r in my_list:   # each r is a DICTIONARY
+            color = GREEN if r["status"] == "Returned" else YELLOW
+            left = remaining_days(r)
+            left_text = str(left) if r["status"] == "Active" else "-"
+            print(f"  {r['id']:<6}{r['vehicle_id']:<9}{r['days']:<6}"
+                  f"{r['total']:<14.2f}{color}{r['status']:<12}{RESET}{left_text}")
+    else:
+        # Staff / Admin view
+        print(f"\n{BOLD}{CYAN}  {'ID':<6}{'Customer':<12}{'Vehicle':<9}{'Days':<6}"
+              f"{'Total (NPR)':<14}Status{RESET}")
+        print(CYAN + "  " + "-" * 58 + RESET)
+        for r in my_list:
+            color = GREEN if r["status"] == "Returned" else YELLOW
+            print(f"  {r['id']:<6}{r['username']:<12}{r['vehicle_id']:<9}"
+                  f"{r['days']:<6}{r['total']:<14.2f}{color}{r['status']}{RESET}")
+
+
+def return_vehicle():
+    """Process a return: update rental DICT status and restore vehicle quantity."""
+    show_rentals()
+    rental_id = input("\nEnter rental ID being returned: ").strip().upper()
+    for r in rentals:   # iterate LIST of DICT
+        if r["id"] == rental_id and r["status"] == "Active":
+            r["status"] = "Returned"   # update value inside the DICTIONARY
+            v = find_vehicle(r["vehicle_id"])
+            if v:
+                v.set_quantity(v.quantity + 1)  # OOP – method on object
+            save_rentals(rentals)
+            save_vehicles(vehicles)
+            success(f"Rental {rental_id} returned. Amount paid: {format_npr(r['total'])}")
+            return
+    error("No active rental with that ID.")
