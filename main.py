@@ -363,3 +363,32 @@ def delete_user(current_user):
         del users[username]   # delete key from DICTIONARY
         save_users(users)
         success(f"User '{username}' deleted.")
+
+# ---------------------------------------------------------------------------
+# BUSINESS REPORT
+# ---------------------------------------------------------------------------
+
+def show_report():
+    """
+    Aggregate statistics.
+    Demonstrates SET (unique values) and LIST comprehensions.
+    """
+    title("BUSINESS REPORT")
+    total_money = sum(r["total"] for r in rentals)
+
+    # SET – automatically removes duplicates
+    customers_who_rented = {r["username"] for r in rentals}
+    brands = {v.brand for v in vehicles}
+
+    total_units = sum(v.quantity for v in vehicles)
+    info(f"Total vehicle models : {len(vehicles)}")
+    info(f"Total units in stock : {total_units}")
+
+    for status in STATUSES:
+        count = len([v for v in vehicles if v.status == status])
+        print(f"      {status_color(status)}{' ' * (12 - len(status))}: {count} model(s)")
+
+    info(f"Total rentals        : {len(rentals)}")
+    info(f"Total income         : {format_npr(total_money)}")
+    info(f"Different customers  : {len(customers_who_rented)}")
+    info(f"Brands in fleet      : {', '.join(sorted(brands))}")
