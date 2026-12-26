@@ -392,3 +392,81 @@ def show_report():
     info(f"Total income         : {format_npr(total_money)}")
     info(f"Different customers  : {len(customers_who_rented)}")
     info(f"Brands in fleet      : {', '.join(sorted(brands))}")
+
+# ---------------------------------------------------------------------------
+# DASHBOARDS
+# ---------------------------------------------------------------------------
+
+def run_dashboard(user, heading, options):
+    """
+    Generic menu loop.
+    options is a DICTIONARY: key = menu number (str),
+    value = (label str, callable function)
+    """
+    while True:
+        title(f"{heading}  -  Welcome {user.full_name}")
+        for number, (text, _) in options.items():
+            menu_option(number, text)
+
+        menu_option(0, "Logout")
+        choice = input(f"\n{GREEN}Choose an option: {RESET}").strip()
+
+        if choice == "0":
+            success("Logged out.")
+            break
+        elif choice in options:
+            text, function = options[choice]
+            title(text.upper())
+            try:
+                function()
+            except Exception as problem:
+                error(f"Something went wrong: {problem}")
+            pause()
+        else:
+            error("Invalid option. Try again.")
+
+
+def admin_dashboard(user):
+    # DICTIONARY of menu options
+    options = {
+        "1": ("View all vehicles", lambda: show_vehicles(vehicles)),
+        "2": ("Add vehicle", add_vehicle),
+        "3": ("Update vehicle", update_vehicle),
+        "4": ("Delete vehicle", delete_vehicle),
+        "5": ("View users", show_users),
+        "6": ("Delete user", lambda: delete_user(user)),
+        "7": ("View all rentals", show_rentals),
+        "8": ("Business report", show_report),
+    }
+    run_dashboard(user, "ADMIN DASHBOARD", options)
+
+
+def staff_dashboard(user):
+    # DICTIONARY of menu options
+    options = {
+        "1": ("View all vehicles", lambda: show_vehicles(vehicles)),
+        "2": ("Search vehicles", search_vehicles),
+        "3": ("Update vehicle (rate / maintenance / qty)", update_vehicle),
+        "4": ("View all rentals", show_rentals),
+        "5": ("Process a return", return_vehicle),
+    }
+    run_dashboard(user, "STAFF DASHBOARD", options)
+
+
+def customer_dashboard(user):
+    # DICTIONARY of menu options
+    options = {
+        "1": ("View available vehicles", show_available_vehicles),
+        "2": ("Search vehicles", search_vehicles),
+        "3": ("Rent a vehicle", lambda: rent_vehicle(user.username)),
+        "4": ("My rentals", lambda: show_rentals(user.username)),
+    }
+    run_dashboard(user, "CUSTOMER DASHBOARD", options)
+
+
+# DICTIONARY – maps role name → dashboard function
+DASHBOARDS = {
+    "admin": admin_dashboard,
+    "staff": staff_dashboard,
+    "customer": customer_dashboard,
+}
