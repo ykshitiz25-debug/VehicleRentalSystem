@@ -1,0 +1,5 @@
+V1,Car,Toyota,Fortuner,6500.0,Available,3
+V2,Car,Hyundai,i20,5500.0,Available,2
+V3,Bike,Honda,CB350,4500.0,Available,5
+V4,Bike,Yamaha,MT-15,5000.0,Available,4
+V5,Van,Toyota,HiAce,9500.0,Available,2

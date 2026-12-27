@@ -1,0 +1,3 @@
+aashraya,12345,Aashraya amatya,customer
+admin,admin123,System Admin,admin
+staff,staff123,Sam Staff,staff

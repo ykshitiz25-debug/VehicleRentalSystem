@@ -29,6 +29,7 @@ def make_sure_folder_exists():
 
 
 def load_vehicles():
+    print("Reading vehicles from:", VEHICLES_FILE)
     """
     Load all vehicles from file into a LIST of Vehicle objects.
     If the file does not exist, create seed data and save it.
