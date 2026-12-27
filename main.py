@@ -470,3 +470,47 @@ DASHBOARDS = {
     "staff": staff_dashboard,
     "customer": customer_dashboard,
 }
+
+# ---------------------------------------------------------------------------
+# LOGIN / MAIN MENU
+# ---------------------------------------------------------------------------
+
+def login():
+    title("LOGIN")
+    username = input("Username: ").strip().lower()
+    password = input("Password: ").strip()
+
+    user = users.get(username)
+
+    if user is not None and user.check_password(password):
+        success(f"Login successful! You are logged in as {user.get_role()}.")
+        DASHBOARDS[user.get_role()](user)
+    else:
+        error("Wrong username or password.")
+
+
+def main():
+    while True:
+        title("VEHICLE RENTAL MANAGEMENT SYSTEM")
+        menu_option(1, "Login")
+        menu_option(2, "Register as a customer")
+        menu_option(3, "Exit")
+
+        choice = input(f"\n{GREEN}Choose an option: {RESET}").strip()
+
+        if choice == "1":
+            login()
+        elif choice == "2":
+            register()
+        elif choice == "3":
+            success("Thank you for using the system. Goodbye!")
+            break
+        else:
+            error("Invalid option. Please choose 1, 2 or 3.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nProgram closed.")
