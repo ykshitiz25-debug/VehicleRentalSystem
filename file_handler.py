@@ -9,6 +9,7 @@ Data structures used here:
                  each rental record is a dict
 """
 import os
+import hashlib
 from models import Car, Bike, Van, Admin, Staff, Customer
 from colors import error
 
@@ -26,7 +27,6 @@ USER_CLASSES = {"admin": Admin, "staff": Staff, "customer": Customer}
 def make_sure_folder_exists():
     if not os.path.exists(DATA_FOLDER):
         os.makedirs(DATA_FOLDER)
-
 
 def load_vehicles():
     print("Reading vehicles from:", VEHICLES_FILE)
@@ -58,10 +58,10 @@ def load_vehicles():
                     error("Skipped a broken line in vehicles.txt: " + line.strip())
     except FileNotFoundError:
         vehicles = [
-            Car("V1", "Toyota", "Corolla", 6500, "Available", 3),
-            Car("V2", "Hyundai", "i30", 5500, "Available", 2),
-            Bike("V3", "Honda", "CB500X", 4500, "Available", 5),
-            Bike("V4", "Yamaha", "MT-07", 5000, "Available", 4),
+            Car("V1", "Toyota", "Fortuner", 6500, "Available", 3),
+            Car("V2", "Hyundai", "i20", 5500, "Available", 2),
+            Bike("V3", "Honda", "C350", 4500, "Available", 5),
+            Bike("V4", "Yamaha", "MT-15", 5000, "Available", 4),
             Van("V5", "Toyota", "HiAce", 9500, "Available", 2),
         ]
         save_vehicles(vehicles)
@@ -99,7 +99,7 @@ def load_users():
         users = {
             "admin": Admin("admin", "admin123", "System Admin"),
             "staff": Staff("staff", "staff123", "Sam Staff"),
-            "john": Customer("john", "john123", "John Smith"),
+            "aashraya": Customer("aashraya", "12345", "Aashraya amatya"),
         }
         save_users(users)
     return users
@@ -114,6 +114,9 @@ def save_users(users):
                 file.write(user.to_line() + "\n")
     except PermissionError:
         error("Could not save users.txt (is the file open somewhere else?)")
+
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
 
 
 def load_rentals():

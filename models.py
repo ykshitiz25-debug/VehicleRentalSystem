@@ -8,6 +8,9 @@ OOP concepts demonstrated here:
   - Encapsulation : private attributes (__daily_rate, __password) with getters/setters
   - Polymorphism  : calculate_cost() and get_type() behave differently in each subclass
 """
+import hashlib
+import os
+import hmac
 from abc import ABC, abstractmethod   # ABC = Abstract Base Class (OOP Abstraction)
 # ---------------------------------------------------------------------------
 # VEHICLE HIERARCHY  (OOP: Abstraction + Inheritance + Encapsulation + Polymorphism)
@@ -119,22 +122,46 @@ class User(ABC):
     """
     Abstract base class for all users of the system.
     OOP – Abstraction: forces every subclass to implement get_role().
-    OOP – Encapsulation: __password is private; checked only via check_password().
+    OOP – Encapsulation: __password is private.
     """
 
     def __init__(self, username, password, full_name):
         self.username = username
-        self.__password = password   # OOP – Encapsulation: private password
+        self.__password = password
         self.full_name = full_name
 
+    def set_password(self, password):
+        salt = os.urandom(16)
+
+        password_hash = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode(),
+            salt,
+            200000
+        )
+
+        self.__password = salt.hex() + ":" + password_hash.hex()
+
     def check_password(self, password):
-        """Compare given password with the stored private password."""
-        return self.__password == password
+        try:
+            salt_hex, stored_hash = self.__password.split(":")
+            salt = bytes.fromhex(salt_hex)
+
+            new_hash = hashlib.pbkdf2_hmac(
+                "sha256",
+                password.encode(),
+                salt,
+                200000
+            )
+
+            return hmac.compare_digest(new_hash.hex(), stored_hash)
+
+        except ValueError:
+            return self.__password == password
 
     def to_line(self):
         return f"{self.username},{self.__password},{self.full_name},{self.get_role()}"
 
-    # OOP – Abstraction: each role subclass must return its role name
     @abstractmethod
     def get_role(self):
         pass

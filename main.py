@@ -10,6 +10,7 @@ OOP concepts used:
   - Polymorphism when calling get_type() / calculate_cost() on any Vehicle
   - Encapsulation when accessing rates via getters/setters
 """
+import getpass
 from datetime import date, timedelta
 from colors import (title, success, error, info, menu_option, status_color,
                     CYAN, YELLOW, GREEN, BOLD, RESET)
@@ -337,17 +338,24 @@ def show_users():
 
 
 def register():
-    """Anyone can create a Customer account – adds entry to users DICTIONARY."""
+    """Anyone can create a Customer account."""
     title("REGISTER NEW CUSTOMER")
+
     username = get_text("Choose a username: ").lower()
-    if username in users:   # membership test on DICTIONARY keys
+
+    if username in users:
         error("That username is already taken.")
         return
+
     password = get_text("Choose a password: ")
     full_name = get_text("Your full name: ")
-    # OOP – create a Customer object and store it in the DICTIONARY
-    users[username] = Customer(username, password, full_name)
+
+    customer = Customer(username, password, full_name)
+    customer.set_password(password)
+
+    users[username] = customer
     save_users(users)
+
     success("Account created! You can log in now.")
 
 
@@ -477,14 +485,20 @@ DASHBOARDS = {
 
 def login():
     title("LOGIN")
+
     username = input("Username: ").strip().lower()
-    password = input("Password: ").strip()
+    password = getpass.getpass("Password: ")
 
     user = users.get(username)
 
     if user is not None and user.check_password(password):
+        # Upgrade old plain-text passwords after successful login
+        user.set_password(password)
+        save_users(users)
+
         success(f"Login successful! You are logged in as {user.get_role()}.")
         DASHBOARDS[user.get_role()](user)
+
     else:
         error("Wrong username or password.")
 
